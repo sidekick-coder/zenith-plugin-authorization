@@ -1,0 +1,56 @@
+{
+    "name": "zenith-plugin-starter",
+    "description": "A starter template for creating a Zenith plugin.",
+    "version": "0.0.1",
+    "scripts": {
+        "start": "NODE_ENV=production zenith serve",
+        "dev": "zenith-server -w",
+        "lint": "eslint",
+        "build": "npm-run-all build:server build:client-node build:client-browser",
+        "build:server": "tsdown",
+        "build:expose": "node bin/build-expose.ts",
+        "build:client-node": "vite build --config vite.config.node.ts",
+        "build:client-browser": "vite build --config vite.config.browser.ts"
+    },
+    "files": [
+        "dist/expose-server",
+        "dist/expose-client",
+        "dist/expose-shared"
+    ],
+    "exports": {
+        "./server": {
+            "types": "./dist/expose-server/expose.d.mts",
+            "import": "./dist/expose-server/expose.mjs"
+        },
+        "./shared": {
+            "types": "./dist/expose-shared/expose.d.mts",
+            "import": "./dist/expose-shared/expose.mjs"
+        },
+        "./client": {
+            "types": "./dist/expose-client/client/expose.d.ts",
+            "import": "./dist/expose-client/expose.mjs"
+        }
+    },
+    "imports": {
+        "#client/*": "./src/client/*",
+        "#server/*": "./src/server/*",
+        "#shared/*": "./src/shared/*"
+    },
+    "dependencies": {
+        "@sidekick-coder/zenith-kit": "^0.5.6",
+        "kysely": "^0.29.9",
+        "valibot": "^1.5.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.5",
+        "npm-run-all": "^4.1.5",
+        "@vue/tsconfig": "^0.9.1",
+        "@vue/eslint-config-typescript": "^14.9.0",
+        "eslint": "^9.39.5",
+        "eslint-plugin-import": "^2.32.0",
+        "eslint-plugin-vue": "^10.13.0",
+        "tsdown": "^0.23.8",
+        "typescript-eslint": "^8.74.0",
+        "vite": "^8.4.1"
+    }
+}
