@@ -1,5 +1,6 @@
-import { defineAbility, Ability as CaslAbility  } from '@casl/ability'
-import type { IdentitySchema } from '#shared/schemas/identity.ts'
+import { defineAbility, Ability as CaslAbility, subject as createSubject  } from '@casl/ability'
+import type { IdentitySchema } from '@sidekick-coder/zenith-plugin-authorization/shared'
+import Forbidden from '#shared/exceptions/Forbidden.ts'
 
 export interface AbilityRuleFunction<S = string, A = string, C extends Record<string, any> = Record<string, any>> {
     (action: A, subject: S, conditions?: C): void
@@ -31,52 +32,74 @@ export default class Ability {
 
     constructor() {
         this.rules = []
-    }
 
-    public async load(payload: AbilityBuilder | AbilityBuilder[]) {
-        const builders = Array.isArray(payload) ? payload : [payload]
-        const rules: AbilityRule[] = []
+        const ability = defineAbility(() => {})
 
-        const ability = await defineAbility(async (can, cannot) => {
-            for (const builder of builders) {
-                const allow = (action: string, subject: string, conditions?: Record<string, any>) => {
-                    rules.push({
-                        source: builder.id,
-                        action,
-                        subject,
-                        conditions,
-                    })
-
-                    can(action, subject, conditions)
-                }
-
-                const forbit = (action: string, subject: string, conditions?: Record<string, any>) => {
-                    rules.push({
-                        source: builder.id,
-                        action,
-                        inverted: true,
-                        subject,
-                        conditions,
-                    })
-
-                    cannot(action, subject, conditions)
-                }
-
-                await builder.handler({
-                    identity: this.identity,
-                    allow,
-                    forbit,
-                })
-
-            }
-        })
-
-        this.rules = rules
         this.ability = ability
     }
 
     public list() {
         return this.rules
+    }
+
+    public refresh() {
+        this.ability.update(this.rules.map(rule => ({
+            action: rule.action,
+            subject: rule.subject,
+            inverted: rule.inverted,
+            conditions: rule.conditions
+        })))
+
+        return this.ability
+    }
+
+    public clear() {
+        this.rules = []
+
+        return this.refresh()
+    }
+
+    public update(rules: AbilityRule[]) {
+        this.rules = rules
+
+        return this.refresh()
+    }
+
+    public async addRule(...rule: AbilityRule[]) {
+        this.rules.push(...rule)
+
+        this.refresh()
+    }
+
+    public authorize(action: string, subject: any, resource?: Record<string, any>) {
+        if (this.cannot(action, subject, resource)) {
+            throw new Forbidden(action, subject, resource)
+        }
+    }
+
+    public can(action: string, subject: any, resource?: Record<string, any>) {
+
+        if (!resource) {
+            return this.ability.can(action, subject)
+        }
+
+        const subjectWithObject = createSubject(subject, resource)
+
+        return this.ability.can(action, subjectWithObject)
+    }
+
+    public cannot(action: string, subject: any, resource?: Record<string, any>) {
+        if (!resource) {
+            return this.ability.cannot(action, subject)
+        }
+
+        const subjectWithObject = createSubject(subject, resource)
+
+        return this.ability.cannot(action, subjectWithObject)
+    }
+
+    public subject(subject: string, resource: Record<string, any>) {
+        return createSubject(subject, resource)
     }
 
 }

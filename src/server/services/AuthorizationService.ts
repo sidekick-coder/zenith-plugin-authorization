@@ -18,8 +18,14 @@ export default class AuthorizationService {
 
         ability.identity = identity
 
-        await this.ability.apply(ability)
+        await this.ability.load(ability)
 
         return ability
+    }
+
+    public async authorize(identity: IdentitySchema, action: string, subject: string, resource?: Record<string, any>) {
+        const ability = await this.create(identity)
+
+        return ability.can(action, subject)
     }
 }

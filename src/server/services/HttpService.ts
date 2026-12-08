@@ -13,7 +13,30 @@ export interface HttpResolver {
 export default class HttpService {
     public handlers: Map<string, HttpResolver>
 
+    constructor() {
+        this.handlers = new Map()
+    }
+
     public addResolver(handler: HttpResolver) {
         this.handlers.set(handler.id, handler)
+    }
+
+    public async resolve(context: HttpContext) {
+        for (const handler of this.handlers.values()) {
+            const identity = await handler.handler({ context })
+
+            if (identity) {
+                return {
+                    ...identity,
+                    resolver: handler.id
+                }
+            }
+        }
+
+        return {
+            id: 'anonymous',
+            type: 'anonymous',
+            resolver: 'anonymous',
+        }
     }
 }
