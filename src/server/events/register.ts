@@ -1,15 +1,15 @@
-import { defineListener } from '@sidekick-coder/zenith-kit/server'
+import { defineListener, repositories } from '@sidekick-coder/zenith-kit/server'
 
 export default defineListener('authorization:registered', async ({ authorization }) => {
 
     authorization.ability.addBuilder({
         id: 'database',
-        handler: async ({ identity, allow, forbit }) => {
-            // load identity permission from database
+        handler: async ({ identity, allow }) => {
+            const permissions = await repositories.permissions.findMany({ identity: `${identity.type}:${identity.id}` })
 
-            // allow('read', identity.type, { id: identity.id })
-            allow('read', identity.type, { id: identity.id })
-            forbit('delete', identity.type, { id: identity.id })
+            for (const permission of permissions) {
+                allow(permission.action, permission.subject, permission.conditions)
+            }
         }
     })
 

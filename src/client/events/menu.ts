@@ -15,4 +15,11 @@ export default defineListener('menu:registered', ({ menu }) => {
         layout: 'admin',
         to: '/authorization/config',
     })
+    menu.add({
+        label: $t('permissions'),
+        icon: 'ShieldCheck',
+        group: $t('authorization'),
+        layout: 'admin',
+        to: '/authorization/permissions',
+    })
 })
