@@ -7,11 +7,11 @@ export default definePlugin(async () => {
         id: 'authorization',
         directory: path.resolve(import.meta.dirname, 'events'),
     })
-    // emmitter.on('router:registered', ({ router }) => router.addSource({
-    //     id: 'my-plugin',
-    //     prefix: '/api/myfrefix',
-    //     directory: path.resolve(import.meta.dirname, 'api'),
-    // }))
+
+    emmitter.on('migrator:registered', ({ migrator }) => migrator.addSource({
+        id: 'authorization',
+        directory: path.resolve(import.meta.dirname, 'migrations'),
+    }))
 
     // emmitter.on('cli:registered', ({ cli }) => cli.addSource({
     //     directory: path.resolve(import.meta.dirname, 'commands'),
