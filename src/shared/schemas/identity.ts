@@ -7,7 +7,7 @@ export function identifySchema(){
     return validator.create(v => v.object({
         id: v.string(),
         type: v.string(),
-        resolver: v.string(),
+        resolver: v.optional(v.string()),
         attributes: v.optional(v.record(v.string(), v.any())),
     }))
 }

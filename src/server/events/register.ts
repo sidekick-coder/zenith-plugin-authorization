@@ -7,6 +7,7 @@ export default defineListener('authorization:registered', async ({ authorization
         handler: async ({ identity, allow, forbit }) => {
             // load identity permission from database
 
+            // allow('read', identity.type, { id: identity.id })
             allow('read', identity.type, { id: identity.id })
             forbit('delete', identity.type, { id: identity.id })
         }

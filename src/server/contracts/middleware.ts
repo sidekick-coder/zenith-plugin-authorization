@@ -1,3 +1,6 @@
+import type { OmitFirst } from '@sidekick-coder/zenith-kit/shared'
+import type authorize from '#server/middlewares/authorize.ts'
+
 export interface AuthorizationMiddlewares {
-    authorize(action: string, subject: string, conditions?: Record<string, any>): Promise<void>
+    authorize: OmitFirst<typeof authorize>
 }
