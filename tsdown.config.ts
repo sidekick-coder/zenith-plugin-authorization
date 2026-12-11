@@ -5,7 +5,6 @@ export default defineConfig({
         'src/server/index.ts',
         'src/server/api/**/*.ts',
         'src/server/migrations/**/*.ts',
-        'src/server/migrations/**/*.ts',
         'src/server/seeders/**/*.ts',
         'src/server/commands/**/*.ts',
     ],

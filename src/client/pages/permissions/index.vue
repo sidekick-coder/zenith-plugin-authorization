@@ -67,9 +67,10 @@ const columns = defineColumns<PermissionSchema>([
 async function load() {
     loading.value = true
 
-    const [error, response] = await fetcher.try<{ items: PermissionSchema[], total: number }>('/api/authorization/permissions', {
-        query: { limit: 100 },
-    })
+    const [error, response] = await fetcher.try<{ items: PermissionSchema[], total: number }>(
+        '/api/authorization/permissions',
+        { query: { limit: 100 } }
+    )
 
     if (!error) {
         items.value = response.items
@@ -93,10 +94,13 @@ async function create(data: Partial<PermissionSchema>) {
 }
 
 async function update(id: number, data: Partial<PermissionSchema>) {
-    const [error] = await fetcher.try(`/api/authorization/permissions/${id}`, {
-        method: 'PUT',
-        data,
-    })
+    const [error] = await fetcher.try(
+        `/api/authorization/permissions/${id}`,
+        {
+            method: 'PUT',
+            data,
+        }
+    )
 
     if (error) {
         throw error
@@ -108,9 +112,7 @@ async function update(id: number, data: Partial<PermissionSchema>) {
 async function destroy(id: number) {
     deletingItems.value.push(id)
 
-    const [error] = await fetcher.try(`/api/authorization/permissions/${id}`, {
-        method: 'DELETE',
-    })
+    const [error] = await fetcher.try(`/api/authorization/permissions/${id}`, { method: 'DELETE' })
 
     deletingItems.value = deletingItems.value.filter(item => item !== id)
 
