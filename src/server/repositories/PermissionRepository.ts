@@ -4,6 +4,7 @@ import type { PermissionSchema } from '#shared/schemas/permission.ts'
 
 export interface PermissionQueryOptions {
     identity?: string | string[]
+    type?: string | string[]
     action?: string | string[]
     subject?: string | string[]
 }
@@ -51,12 +52,17 @@ export default class PermissionRepository extends DatabaseRepository2<
 
         const options = validator.validate(payload, v => v.object({
             identity: v.optional(v.extras.array(v.string()), []),
+            type: v.optional(v.extras.array(v.string()), []),
             action: v.optional(v.extras.array(v.string()), []),
             subject: v.optional(v.extras.array(v.string()), []),
         }))
 
         if (options.identity.length) {
             qb = qb.where('identity', 'in', options.identity)
+        }
+
+        if (options.type.length) {
+            qb = qb.where(eb => eb.or(options.type.map(type => eb('identity', 'like', `${type}:%`))))
         }
 
         if (options.action.length) {

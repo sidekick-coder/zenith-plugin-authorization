@@ -32,7 +32,16 @@ export default class GroupRepository extends DatabaseRepository2<
         return qb
     }
 
+    public findIdentityGroups(identity: string) {
+        return this.findMany({
+            apply: qb => qb
+                .leftJoin('authorization__group_identities', 'authorization__groups.id', 'authorization__group_identities.group_id')
+                .where('authorization__group_identities.identity', '=', identity)
+                .where('authorization__groups.deleted_at', 'is', null),
+        })
+    }
+
     public async softDeleteById(id: number) {
-        await this.updateById(id, { deleted_at: new Date() } as Partial<GroupSchema>)
+        await this.updateById(id, { deleted_at: new Date() })
     }
 }

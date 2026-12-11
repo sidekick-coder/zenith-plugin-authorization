@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { defineColumns, defineFormFields, fetcher } from '@sidekick-coder/zenith-kit/client'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, DataTable, DialogForm, Icon, ZAlertButton as AlertButton, ZButton as Button } from '@sidekick-coder/zenith-kit/components'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, DataTable, DialogForm, ZIcon as Icon, ZAlertButton as AlertButton, ZBtn as Button } from '@sidekick-coder/zenith-kit/components'
+import type { GroupSchema } from '#shared/schemas/group.ts'
 import type { GroupIdentitySchema } from '#shared/schemas/groupIdentity.ts'
 
-const props = defineProps<{
-    groupId: number
-}>()
-
-const identities = defineModel<GroupIdentitySchema[]>('identities', { default: () => [] })
+const group = defineModel<GroupSchema>({ required: true })
+const identities = ref<GroupIdentitySchema[]>([])
 const total = ref(0)
 const loading = ref(false)
 const deletingItems = ref<number[]>([])
 
 const fields = defineFormFields({
+    group_id: { component: 'hidden', },
     identity: {
         component: 'text-field',
         label: $t('Identity'),
@@ -37,9 +36,9 @@ async function load() {
         '/api/authorization/group-identities',
         {
             query: {
-                group_id: [props.groupId],
-                limit: 100 
-            } 
+                group_id: group.value.id,
+                limit: 100
+            }
         }
     )
 
@@ -54,10 +53,7 @@ async function load() {
 async function create(data: Partial<GroupIdentitySchema>) {
     const [error] = await fetcher.try('/api/authorization/group-identities', {
         method: 'POST',
-        data: {
-            ...data,
-            group_id: props.groupId,
-        },
+        data,
     })
 
     if (error) {
@@ -103,10 +99,19 @@ onMounted(load)
                     <CardTitle>{{ $t('Identities') }}</CardTitle>
                     <CardDescription>{{ $t('Identities assigned to this group') }}</CardDescription>
                 </div>
+
+                <Button
+                    variant="outline"
+                    size="icon"
+                    @click="load"
+                >
+                    <Icon name="RefreshCw" />
+                </Button>
                 <DialogForm
                     :fields="fields"
                     :title="$t('Add identity')"
                     :description="$t('Assign an identity to this group')"
+                    :values="{ group_id: group.id }"
                     :handle="create"
                 >
                     <Button>

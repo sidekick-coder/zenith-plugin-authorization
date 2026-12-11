@@ -8,16 +8,16 @@ export function groupSchema() {
     return validator.create(v => v.object({
         id: v.number(),
         name: v.string(),
-        description: v.optional(v.string()),
+        description: v.nullish(v.string()),
         created_at: v.string(),
         updated_at: v.string(),
-        deleted_at: v.optional(v.string()),
+        deleted_at: v.nullish(v.union([v.string(),v.date()])),
     }))
 }
 
 groupSchema.create = validator.create(v => v.object({
     name: v.string(),
-    description: v.optional(v.string()),
+    description: v.nullish(v.string()),
 }))
 
 groupSchema.update = validator.create(v => v.partial(groupSchema.create))

@@ -11,6 +11,7 @@ export default defineHandler(async ({ middleware, query: routeQuery }) => {
         v.extras.pagination(),
         v.object({
             identity: v.optional(v.extras.array(v.string()), []),
+            type: v.optional(v.extras.array(v.string()), []),
             action: v.optional(v.extras.array(v.string()), []),
             subject: v.optional(v.extras.array(v.string()), []),
         }),

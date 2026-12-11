@@ -1,17 +1,27 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { fetcher, useRoute } from '@sidekick-coder/zenith-kit/client'
-import { PageSubtitle, PageTitle, ZIcon } from '@sidekick-coder/zenith-kit/components'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
+import { fetcher, useRoute, useRouteQuery } from '@sidekick-coder/zenith-kit/client'
+import { PageSubtitle, PageTitle, Tabs, TabsContent, TabsList, TabsTrigger, ZIcon } from '@sidekick-coder/zenith-kit/components'
 import type { GroupSchema } from '#shared/schemas/group.ts'
-import type { GroupIdentitySchema } from '#shared/schemas/groupIdentity.ts'
 import GroupDetails from '#client/components/GroupDetails.vue'
-import GroupIdentitiesTable from '#client/components/GroupIdentitiesTable.vue'
 
 const route = useRoute()
 const group = ref<GroupSchema>()
-const identities = ref<GroupIdentitySchema[]>([])
 const loading = ref(true)
 const groupId = Number(route.params.id)
+const activeTab = useRouteQuery('tab', 'identities')
+const tabs = [
+    {
+        value: 'identities',
+        label: $t('Identities'),
+        component: defineAsyncComponent(() => import('#client/components/GroupIdentitiesTable.vue')),
+    },
+    {
+        value: 'permissions',
+        label: $t('Permissions'),
+        component: defineAsyncComponent(() => import('#client/components/GroupPermissionsTable.vue')),
+    },
+]
 
 async function load() {
     const [error, response] = await fetcher.try<GroupSchema>(`/api/authorization/groups/${groupId}`)
@@ -52,10 +62,29 @@ onMounted(load)
             class="flex-1 max-w-sm"
         />
 
-        <GroupIdentitiesTable
-            v-model:identities="identities"
-            :group-id="group.id"
-            class="flex-1"
-        />
+        <Tabs
+            v-model="activeTab"
+            class="min-w-0 flex-1"
+        >
+            <TabsList>
+                <TabsTrigger
+                    v-for="tab in tabs"
+                    :key="tab.value"
+                    :value="tab.value"
+                >
+                    {{ tab.label }}
+                </TabsTrigger>
+            </TabsList>
+            <TabsContent
+                v-for="tab in tabs"
+                :key="`${tab.value}-content`"
+                :value="tab.value"
+            >
+                <component
+                    :is="tab.component"
+                    v-model="group"
+                />
+            </TabsContent>
+        </Tabs>
     </div>
 </template>

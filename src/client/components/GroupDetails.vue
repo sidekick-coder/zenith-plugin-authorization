@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { fetcher, useForm } from '@sidekick-coder/zenith-kit/client'
+import { fetcher, toastErrorBag, useForm } from '@sidekick-coder/zenith-kit/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, FormTextField, FormTextarea, ZBtn, TextField, CardFooter } from '@sidekick-coder/zenith-kit/components'
 import { groupSchema } from '#shared/schemas/group.ts'
 import type { GroupSchema } from '#shared/schemas/group.ts'
@@ -8,19 +8,14 @@ import type { GroupSchema } from '#shared/schemas/group.ts'
 const group = defineModel<GroupSchema>({ required: true })
 const loading = ref(false)
 
-const { handleSubmit, resetForm } = useForm(groupSchema.update, {
-    initialValues: {
-        name: group.value.name,
-        description: group.value.description,
-    },
-})
+const { handleSubmit, values, errorBag } = useForm(groupSchema.update, { initialValues: group.value, })
 
-const update = handleSubmit(async (data) => {
+async function onSucess() {
     loading.value = true
 
     const [error, updatedGroup] = await fetcher.try<GroupSchema>(`/api/authorization/groups/${group.value.id}`, {
         method: 'PUT',
-        data,
+        data: values,
     })
 
     if (error) {
@@ -28,28 +23,26 @@ const update = handleSubmit(async (data) => {
         throw error
     }
 
-    group.value = updatedGroup
-    resetForm({
-        values: {
-            name: updatedGroup.name,
-            description: updatedGroup.description,
-        },
-    })
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    group.value.name = updatedGroup.name
+    group.value.description = updatedGroup.description
+
     loading.value = false
-})
+
+}
+
+const submit = handleSubmit(onSucess, () => toastErrorBag(errorBag))
 </script>
 
 <template>
-    <Card>
-        <CardHeader>
-            <CardTitle>{{ $t('Group details') }}</CardTitle>
-            <CardDescription>{{ $t('Update group details') }}</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <form
-                class="space-y-4"
-                @submit.prevent="update"
-            >
+    <form @submit.prevent="submit">
+        <Card>
+            <CardHeader>
+                <CardTitle>{{ $t('Group details') }}</CardTitle>
+                <CardDescription>{{ $t('Update group details') }}</CardDescription>
+            </CardHeader>
+            <CardContent class="space-y-4">
                 <TextField
                     :model-value="group.id"
                     :label="$t('ID')"
@@ -64,15 +57,15 @@ const update = handleSubmit(async (data) => {
                     name="description"
                     :label="$t('Description')"
                 />
-            </form>
-        </CardContent>
-        <CardFooter class="flex justify-end">
-            <z-btn
-                type="submit"
-                :loading="loading"
-            >
-                {{ $t('Save') }}
-            </z-btn>
-        </CardFooter>
-    </Card>
+            </CardContent>
+            <CardFooter class="flex justify-end">
+                <z-btn
+                    type="submit"
+                    :loading="loading"
+                >
+                    {{ $t('Save') }}
+                </z-btn>
+            </CardFooter>
+        </Card>
+    </form>
 </template>

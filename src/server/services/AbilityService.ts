@@ -25,13 +25,19 @@ export interface ListOptions {
 
 export default class AbilityService {
     public builders: Map<string, AbilityBuilder>
+    public builderProviders: Map<string, () => Promise<AbilityBuilder[]> | AbilityBuilder[]>
 
     constructor() {
         this.builders = new Map()
+        this.builderProviders = new Map()
     }
 
     public addBuilder(builder: AbilityBuilder) {
         this.builders.set(builder.id, builder)
+    }
+
+    public addBuilderProvider(id: string, provider: () => Promise<AbilityBuilder[]> | AbilityBuilder[]) {
+        this.builderProviders.set(id, provider)
     }
 
     public async apply(ability: Ability, builder: AbilityBuilder) {
@@ -65,8 +71,12 @@ export default class AbilityService {
         ability.addRule(...rules)
     }
 
-    public list(payload?: ListOptions) {
+    public async list(payload?: ListOptions) {
         let builders = Array.from(this.builders.values())
+
+        for (const provider of this.builderProviders.values()) {
+            builders.push(...(await provider()))
+        }
 
         if (payload?.type) {
             builders = builders.filter(b => !b.type || b.type === payload.type)
@@ -80,7 +90,7 @@ export default class AbilityService {
     }
 
     public async load(ability: Ability) {
-        const builders = this.list({ type: ability.identity.type })
+        const builders = await this.list({ type: ability.identity.type })
 
         for (const builder of builders) {
             await this.apply(ability, builder)

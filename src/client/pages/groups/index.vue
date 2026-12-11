@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { defineColumns, defineFormFields, fetcher } from '@sidekick-coder/zenith-kit/client'
-import { DataTable, DialogForm, Icon, PageSubtitle, PageTitle, ZAlertButton as AlertButton, ZButton as Button } from '@sidekick-coder/zenith-kit/components'
+import { DataTable, DialogForm, ZIcon as Icon, PageSubtitle, PageTitle, ZAlertButton as AlertButton, ZBtn } from '@sidekick-coder/zenith-kit/components'
 import type { GroupSchema } from '#shared/schemas/group.ts'
 
 const items = ref<GroupSchema[]>([])
@@ -111,9 +111,9 @@ onMounted(load)
             :description="$t('Create an authorization group')"
             :handle="create"
         >
-            <Button>
+            <z-btn>
                 {{ $t('Add new') }}
-            </Button>
+            </z-btn>
         </DialogForm>
     </div>
 
@@ -124,16 +124,15 @@ onMounted(load)
         :columns="columns"
         hide-pagination
     >
-        <template #row-name="{ row }">
-            <a
-                class="font-medium text-primary hover:underline"
-                :href="`/authorization/groups/${row.id}`"
-            >
-                {{ row.name }}
-            </a>
-        </template>
         <template #row-actions="{ row }">
             <div class="flex items-center justify-end gap-2">
+                <z-btn
+                    variant="ghost"
+                    size="icon"
+                    :to="`/authorization/groups/${row.id}`"
+                >
+                    <Icon name="eye" />
+                </z-btn>
                 <DialogForm
                     :fields="fields"
                     :title="$t('Edit group')"
@@ -141,12 +140,12 @@ onMounted(load)
                     :values="row"
                     :handle="(data) => update(row.id, data)"
                 >
-                    <Button
+                    <z-btn
                         variant="ghost"
                         size="icon"
                     >
                         <Icon name="Edit" />
-                    </Button>
+                    </z-btn>
                 </DialogForm>
                 <AlertButton
                     variant="ghost"

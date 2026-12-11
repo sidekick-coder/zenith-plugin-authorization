@@ -22,8 +22,8 @@ permissionSchema.create = validator.create(v => v.object({
     identity: v.string(),
     action: v.string(),
     subject: v.string(),
-    conditions: v.optional(v.record(v.string(), v.any())),
-    description: v.optional(v.string()),
+    conditions: v.nullish(v.record(v.string(), v.any()), {}),
+    description: v.nullish(v.string()),
 }))
 
 permissionSchema.update = validator.create(v => v.partial(permissionSchema.create))

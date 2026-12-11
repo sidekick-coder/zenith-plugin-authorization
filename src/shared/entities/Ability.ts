@@ -1,5 +1,5 @@
 import { defineAbility, Ability as CaslAbility, subject as createSubject  } from '@casl/ability'
-import type { IdentitySchema } from '@sidekick-coder/zenith-plugin-authorization/shared'
+import type { IdentitySchema } from '#shared/schemas/identity.ts'
 import Forbidden from '#shared/exceptions/Forbidden.ts'
 
 export interface AbilityRuleFunction<S = string, A = string, C extends Record<string, any> = Record<string, any>> {
